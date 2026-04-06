@@ -1,0 +1,63 @@
+{
+    id: "ampel-download-provenance",
+    meta: {
+        description:
+'''
+#  This policy verifies the AMPEL binary downloads. 
+
+It performs the standard SLSA checks and ensures the  provenance metadata
+is signed by the expected workflow.
+
+'''
+    },
+    common: {
+        context: {
+            // Ensure the binary was built by the release workflow
+            builderId: {
+                value: "https://github.com/carabiner-dev/ampel/.github/workflows/release.yaml"
+            },
+            // The builder type we are looking for. 
+            buildType: {
+                // value: "https://github.com/Attestations/GitHubActionsWorkflow@v1"
+                value: "https://actions.github.io/buildtypes/workflow/v1"
+            },
+            buildPoint: {
+                value: "git+ssh://github.com/carabiner-dev/ampel"
+            }
+        },
+        identities: [
+            // {
+            //     // This is redhat's UBI provenance public key, required to check
+            //     // the slsa attestation identity.
+            //     sigstore: {
+
+            //     }
+            // }
+        ]
+    },
+    policies: [
+        {
+            id: "slsa-builder-id",
+            source: {
+                location: { uri: "git+https://github.com/carabiner-dev/policies#slsa/slsa-builder-id.json" }
+            },
+            meta: { controls: [ { framework: "SLSA", class: "BUILD", id: "LEVEL_2" } ] }
+        },
+        {
+            id: "slsa-build-type",
+            source: {
+                location: { uri: "git+https://github.com/carabiner-dev/policies#slsa/slsa-build-type.json" }
+            },
+            meta: { controls: [ { framework: "SLSA", class: "BUILD", id: "LEVEL_2" } ] }
+        },
+        {
+            id: "slsa-build-point",
+            source: {
+                location: { uri: "git+https://github.com/carabiner-dev/policies#slsa/slsa-build-point.json" }
+            },
+            meta: {
+                controls: [ { framework: "SLSA", class: "BUILD", id: "LEVEL_2" } ],
+            }
+        }
+    ]
+}
